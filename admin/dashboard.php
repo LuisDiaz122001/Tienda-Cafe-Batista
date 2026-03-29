@@ -7,6 +7,8 @@ require_once __DIR__ . '/../app/Product.php';
 
 Auth::requireAdmin();
 
+$pageTitle = 'Dashboard';
+$breadcrumbs = ['Dashboard' => 'dashboard.php'];
 $orderModel = new Order($pdo);
 $productModel = new Product($pdo);
 
@@ -50,25 +52,12 @@ $recentOrders = array_slice($recentOrders, 0, 5);
         header { background: #fff; padding: 1rem; border-bottom: 1px solid #eee; }
     </style>
 </head>
-<body>
-<header>
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
-        <h1 class="logo" style="margin: 0;">Admin Dashboard</h1>
-        <div>
-            <span style="margin-right: 2rem;">👤 <?= htmlspecialchars($_SESSION['user']['nombre']) ?></span>
-            <a href="../index.php">Tienda</a> |
-            <a href="../index.php?action=logout">Cerrar sesión</a>
-        </div>
-    </div>
-</header>
+<body class="admin-page">
+<?php include __DIR__ . '/_header.php'; ?>
 
 <div class="container dashboard">
-    <nav class="nav-menu">
-        <a href="dashboard.php"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-        <a href="productos.php"><i class="fa-solid fa-box"></i> Productos</a>
-        <a href="pedidos.php"><i class="fa-solid fa-shopping-cart"></i> Pedidos</a>
-    </nav>
-
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">        <a href="productos.php" class="btn" style="background: #5ca8ff;">+ Agregar producto</a>
+    </div>
     <div class="metrics">
         <div class="metric-card">
             <h3>Total de Ventas</h3>

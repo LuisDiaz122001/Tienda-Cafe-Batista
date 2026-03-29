@@ -9,11 +9,11 @@ class Auth
         $this->db = $db;
     }
 
-    public function register(string $name, string $email, string $password): bool
+    public function register(string $name, string $email, string $password, string $role = 'cliente'): bool
     {
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $this->db->prepare("INSERT INTO usuarios (nombre, email, password, rol, creado_at) VALUES (:name, :email, :pass, 'cliente', NOW())");
-        return $stmt->execute(['name' => $name, 'email' => $email, 'pass' => $hash]);
+        $stmt = $this->db->prepare("INSERT INTO usuarios (nombre, email, password, rol, creado_at) VALUES (:name, :email, :pass, :role, NOW())");
+        return $stmt->execute(['name' => $name, 'email' => $email, 'pass' => $hash, 'role' => $role]);
     }
 
     public function login(string $email, string $password): ?array
@@ -72,5 +72,17 @@ class Auth
             header('Location: /index.php');
             exit;
         }
+    }
+
+    public function getAllUsers(): array
+    {
+        $stmt = $this->db->query("SELECT id, nombre, email, rol, creado_at FROM usuarios ORDER BY creado_at DESC");
+        return $stmt->fetchAll();
+    }
+
+    public function updateRole(int $userId, string $role): bool
+    {
+        $stmt = $this->db->prepare("UPDATE usuarios SET rol = :role WHERE id = :id");
+        return $stmt->execute(['role' => $role, 'id' => $userId]);
     }
 }

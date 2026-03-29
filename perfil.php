@@ -3,6 +3,8 @@ session_start();
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/app/Auth.php';
 require_once __DIR__ . '/app/Cart.php';
+require_once __DIR__ . '/app/Order.php';
+require_once __DIR__ . '/app/Product.php';
 
 if (empty($_SESSION['user'])) {
     header('Location: login.php');
@@ -18,8 +20,18 @@ if (isset($_GET['action']) && $_GET['action'] === 'logout') {
 
 $authModel = new Auth($pdo);
 $cart = new Cart($pdo);
+$orderModel = new Order($pdo);
+$productModel = new Product($pdo);
 $userId = (int)$_SESSION['user']['id'];
 $user = $authModel->getById($userId);
+
+// Mini-dashboard admin
+$totalVentas = $orderModel->getTotalSales()['total'] ?? 0;
+$totalPedidos = (int) $orderModel->getTotalSales()['count'] ?? 0;
+$productosStockBajo = 10;
+$lowStockProducts = $pdo->prepare("SELECT COUNT(*) as count FROM productos WHERE stock <= :stock");
+$lowStockProducts->execute(['stock' => $productosStockBajo]);
+$lowStock = (int) $lowStockProducts->fetchColumn();
 
 if (!$user) {
     header('Location: login.php');
@@ -94,8 +106,13 @@ $cartCount = $cart->getCount();
             <div class="container-logo"><h1 class="logo"><a href="index.php">Baristas</a></h1></div>
             <div class="container-user">
                 <div class="user-profile"><i class="fa-solid fa-circle-user" style="font-size: 2.5rem; color: var(--primary-color);"></i>
-                    <div><div>Hola, <strong><?= htmlspecialchars($user['nombre']) ?></strong></div><a href="mis_pedidos.php" style="color: var(--primary-color); text-decoration:none;">Mis pedidos</a></div>
+                    <div>
+                        <div>Hola, <strong><?= htmlspecialchars($user['nombre']) ?></strong></div>
+                        <a href="mis_pedidos.php" style="color: var(--primary-color); text-decoration:none;">Mis pedidos</a></div>
                 </div>
+                <?php if (isset($_SESSION['user']['rol']) && $_SESSION['user']['rol'] === 'admin'): ?>
+                    <a href="admin/dashboard.php" class="btn" style="background: #455a64; margin-left: 1rem;">Panel de Control</a>
+                <?php endif; ?>
                 <a href="?action=logout" class="logout-btn"><i class="fa-solid fa-sign-out-alt"></i> Salir</a>
                 <a href="cart.php" class="cart-icon-btn"><i class="fa-solid fa-shopping-cart"></i><span class="cart-badge"><?= $cartCount ?></span></a>
             </div>
@@ -104,18 +121,48 @@ $cartCount = $cart->getCount();
 </header>
 <main class="main-content" style="padding: 3rem 0;">
     <div class="container container-page">
-        <div class="admin-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
-            <h1>Mi Perfil</h1>
-            <a href="index.php" style="text-decoration:none; color: var(--primary-color);">Volver a tienda</a>
+        <div class="admin-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; gap:1rem; flex-wrap:wrap;">
+            <div>
+                <h1>Mi Perfil</h1>
+                <p style="color:#666; margin-top:0.5rem;">Administra tu información personal y seguridad</p>
+            </div>
+            <div style="display:flex; gap:1rem; align-items:center;">
+                <?php if (isset($_SESSION['user']['rol']) && $_SESSION['user']['rol'] === 'admin'): ?>
+                    <a href="admin/dashboard.php" class="btn btn-primary">Ir al Panel Admin</a>
+                <?php endif; ?>
+                <a href="index.php" class="btn btn-primary">Volver a tienda</a>
+            </div>
         </div>
+
+        <?php if (isset($_SESSION['user']['rol']) && $_SESSION['user']['rol'] === 'admin'): ?>
+            <section class="profile-card" style="margin-bottom:2rem;">
+                <h2>Resumen rápido del negocio</h2>
+                <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
+                    <div style="background:#fff; border:1px solid #e6e6e6; border-radius:0.8rem; padding:1rem; min-width:16rem;">
+                        <p style="margin:0; font-size:1.2rem; color:#888;">Total de ventas</p>
+                        <strong style="font-size:1.8rem; color:var(--primary-color);">$<?= number_format((float)$totalVentas,2) ?></strong>
+                    </div>
+                    <div style="background:#fff; border:1px solid #e6e6e6; border-radius:0.8rem; padding:1rem; min-width:16rem;">
+                        <p style="margin:0; font-size:1.2rem; color:#888;">Total de pedidos</p>
+                        <strong style="font-size:1.8rem; color:#333;"><?= $totalPedidos ?></strong>
+                    </div>
+                    <div style="background:#fff; border:1px solid #e6e6e6; border-radius:0.8rem; padding:1rem; min-width:16rem;">
+                        <p style="margin:0; font-size:1.2rem; color:#888;">Productos con stock ≤ <?= $productosStockBajo ?></p>
+                        <strong style="font-size:1.8rem; color:#e67e22;"><?= $lowStock ?></strong>
+                    </div>
+                </div>
+            </section>
+        <?php endif; ?>
 
         <?php if ($errors): ?>
             <div class="alert-error"><ul><?php foreach ($errors as $err): ?><li><?= htmlspecialchars($err) ?></li><?php endforeach; ?></ul></div>
         <?php endif; ?>
         <?php if ($success): ?><div class="alert-success"><?= htmlspecialchars($success) ?></div><?php endif; ?>
 
-        <section class="form-section" style="margin-bottom: 2.5rem;">
-            <h2>Actualizar información</h2>
+        <section class="profile-card">
+            <div class="profile-actions">
+                <h2>Actualizar información</h2>
+            </div>
             <form method="POST">
                 <input type="text" name="nombre" value="<?= htmlspecialchars($user['nombre']) ?>" placeholder="Nombre" required />
                 <input type="email" name="email" value="<?= htmlspecialchars($user['email']) ?>" placeholder="Email" required />
@@ -127,8 +174,10 @@ $cartCount = $cart->getCount();
             </form>
         </section>
 
-        <section class="form-section">
-            <h2>Cambiar contraseña</h2>
+        <section class="profile-card">
+            <div class="profile-actions">
+                <h2>Cambiar contraseña</h2>
+            </div>
             <?php if ($passError): ?><div class="alert-error"><?= htmlspecialchars($passError) ?></div><?php endif; ?>
             <?php if ($passSuccess): ?><div class="alert-success"><?= htmlspecialchars($passSuccess) ?></div><?php endif; ?>
             <form method="POST">

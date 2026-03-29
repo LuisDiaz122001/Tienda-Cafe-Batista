@@ -6,6 +6,21 @@ class Review {
     public function __construct(PDO $db)
     {
         $this->db = $db;
+        $this->ensureTableExists();
+    }
+
+    private function ensureTableExists(): void
+    {
+        $this->db->exec("CREATE TABLE IF NOT EXISTS reviews (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            usuario_id INT NOT NULL,
+            producto_id INT NOT NULL,
+            rating TINYINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+            comentario TEXT NULL,
+            creado_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+            FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+        )");
     }
 
     public function create(int $usuarioId, int $productoId, int $rating, string $comentario): bool

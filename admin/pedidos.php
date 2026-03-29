@@ -6,6 +6,8 @@ require_once __DIR__ . '/../app/Order.php';
 
 Auth::requireAdmin();
 
+$pageTitle = 'Pedidos';
+$breadcrumbs = ['Dashboard' => 'dashboard.php', 'Pedidos' => ''];
 $orderModel = new Order($pdo);
 $orders = $orderModel->getAll();
 ?>
@@ -37,22 +39,10 @@ $orders = $orderModel->getAll();
         .empty { text-align: center; padding: 2rem; color: #999; }
     </style>
 </head>
-<body>
-<header class="container">
-    <h1 class="page-title">Gestión de Pedidos</h1>
-    <div>
-        <a href="dashboard.php">Dashboard</a> |
-        <a href="../index.php?action=logout">Cerrar sesión</a>
-    </div>
-</header>
+<body class="admin-page">
+<?php include __DIR__ . '/_header.php'; ?>
 
 <main class="container container-page">
-    <nav class="nav-menu">
-        <a href="dashboard.php"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-        <a href="productos.php"><i class="fa-solid fa-box"></i> Productos</a>
-        <a href="pedidos.php"><i class="fa-solid fa-shopping-cart"></i> Pedidos</a>
-    </nav>
-
     <div class="table-section">
         <?php if (empty($orders)): ?>
             <p class="empty">No hay pedidos aún.</p>

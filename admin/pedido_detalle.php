@@ -8,6 +8,8 @@ Auth::requireAdmin();
 
 $orderModel = new Order($pdo);
 $orderId = (int)($_GET['id'] ?? 0);
+$pageTitle = 'Detalle de Pedido #' . $orderId;
+$breadcrumbs = ['Dashboard' => 'dashboard.php', 'Pedidos' => 'pedidos.php', 'Pedido #' . $orderId => ''];
 $order = $orderModel->getById($orderId);
 
 if (!$order) {
@@ -55,14 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['status'])) {
         a { color: var(--primary-color); text-decoration: none; }
     </style>
 </head>
-<body>
-<header class="container">
-    <h1 style="margin: 0;">Pedido #<?= $orderId ?></h1>
-    <div>
-        <a href="pedidos.php">Volver a pedidos</a> |
-        <a href="../index.php?action=logout">Cerrar sesión</a>
-    </div>
-</header>
+<body class="admin-page">
+<?php include __DIR__ . '/_header.php'; ?>
 
 <main class="container container-page">
     <div class="section">

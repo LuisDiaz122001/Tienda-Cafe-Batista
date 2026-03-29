@@ -107,7 +107,8 @@ function starIcons(float $avg)
                         <i class="fa-solid fa-circle-user" style="font-size: 2.5rem; color: var(--primary-color);"></i>
                         <div>
                             <div>Hola, <strong><?= htmlspecialchars($_SESSION['user']['nombre']) ?></strong></div>
-                            <a href="mis_pedidos.php" style="color: var(--primary-color); text-decoration: none; font-size: 1.1rem;">Ver mis pedidos</a>
+                            <a href="mis_pedidos.php" style="color: var(--primary-color); text-decoration: none; font-size: 1.1rem;">Mis pedidos</a> |
+                            <a href="perfil.php" style="color: var(--primary-color); text-decoration: none; font-size: 1.1rem;">Mi perfil</a>
                         </div>
                     </div>
                     <a href="?action=logout" class="logout-btn"><i class="fa-solid fa-sign-out-alt"></i> Salir</a>

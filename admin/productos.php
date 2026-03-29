@@ -6,6 +6,8 @@ require_once __DIR__ . '/../app/Auth.php';
 
 Auth::requireAdmin();
 
+$pageTitle = 'Productos';
+$breadcrumbs = ['Dashboard' => 'dashboard.php', 'Productos' => ''];
 $productModel = new Product($pdo);
 
 if (isset($_GET['delete'])) {
@@ -34,25 +36,12 @@ $productos = $productModel->getAll();
         .btn-delete { background: #e74c3c; }
     </style>
 </head>
-<body>
-<header class="container-hero">
-    <div class="container hero">
-        <div class="container-logo"><h1 class="logo">Admin - Productos</h1></div>
-        <div>
-            <a href="dashboard.php">Dashboard</a> |
-            <a href="../index.php">Tienda</a> |
-            <a href="../index.php?action=logout">Cerrar sesión</a>
-        </div>
-    </div>
-</header>
+<body class="admin-page">
+<?php include __DIR__ . '/_header.php'; ?>
 <main class="container" style="padding: 2rem 0;">
-    <nav style="display: flex; gap: 1rem; margin-bottom: 2rem;">
-        <a href="dashboard.php" style="padding: 0.8rem 1.5rem; background: var(--primary-color); color: #fff; text-decoration: none; border-radius: 0.5rem;">Dashboard</a>
-        <a href="productos.php" style="padding: 0.8rem 1.5rem; background: var(--primary-color); color: #fff; text-decoration: none; border-radius: 0.5rem;">Productos</a>
-        <a href="pedidos.php" style="padding: 0.8rem 1.5rem; background: var(--primary-color); color: #fff; text-decoration: none; border-radius: 0.5rem;">Pedidos</a>
-    </nav>
     <div class="admin-actions">
         <a class="btn-add" href="producto_form.php">Agregar producto</a>
+        <a class="btn-add" href="categoria_form.php" style="background:#4a90e2;">Agregar categoría</a>
     </div>
     <table>
         <thead>

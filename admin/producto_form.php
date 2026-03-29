@@ -12,6 +12,17 @@ $producto = ['nombre' => '', 'descripcion' => '', 'precio' => '', 'precio_anteri
 
 if (isset($_GET['id'])) {
     $editMode = true;
+    $productPageTitle = 'Editar Producto';
+} else {
+    $productPageTitle = 'Nuevo Producto';
+}
+
+$pageTitle = $productPageTitle;
+$breadcrumbs = ['Dashboard' => 'dashboard.php', 'Productos' => 'productos.php', $pageTitle => ''];
+
+
+if (isset($_GET['id'])) {
+    $editMode = true;
     $producto = $productModel->getById((int)$_GET['id']) ?: $producto;
 }
 
@@ -27,6 +38,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'categoria_id' => (int)($_POST['categoria_id'] ?? 0),
         'imagen' => trim($_POST['imagen'] ?? ''),
     ];
+
+    // Validar y procesar upload si el usuario subió archivo
+    if (!empty($_FILES['imagen_file']['name']) && $_FILES['imagen_file']['error'] === UPLOAD_ERR_OK) {
+        $uploadDir = __DIR__ . '/../uploads';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $tmpName = $_FILES['imagen_file']['tmp_name'];
+        $fileName = basename($_FILES['imagen_file']['name']);
+        $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        $allowedExts = ['jpg', 'jpeg', 'png', 'gif'];
+
+        if (in_array($fileExt, $allowedExts)) {
+            $newFileName = uniqid('prod_', true) . '.' . $fileExt;
+            $destination = $uploadDir . '/' . $newFileName;
+
+            if (move_uploaded_file($tmpName, $destination)) {
+                $data['imagen'] = 'uploads/' . $newFileName;
+            }
+        }
+    }
+
 
     if ($data['nombre'] === '' || $data['precio'] <= 0) {
         $message = 'Nombre y precio son obligatorios y precio debe ser mayor a 0.';
@@ -59,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .error { color: #d32f2f; }
     </style>
 </head>
-<body>
+<body class="admin-page">
 <header class="container-hero">
     <div class="container hero">
         <div class="container-logo"><h1 class="logo"><?= $editMode ? 'Editar' : 'Agregar' ?> producto</h1></div>
@@ -70,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php if ($message): ?>
         <p class="error"><?= htmlspecialchars($message) ?></p>
     <?php endif; ?>
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
         <input type="text" name="nombre" placeholder="Nombre" value="<?= htmlspecialchars($producto['nombre']) ?>" required>
         <textarea name="descripcion" placeholder="Descripción"><?= htmlspecialchars($producto['descripcion']) ?></textarea>
         <input type="number" step="0.01" name="precio" placeholder="Precio" value="<?= htmlspecialchars($producto['precio']) ?>" required>
@@ -78,7 +112,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input type="number" name="descuento" placeholder="Descuento (%)" value="<?= htmlspecialchars($producto['descuento']) ?>">
         <input type="number" name="stock" placeholder="Stock" value="<?= htmlspecialchars($producto['stock']) ?>" required>
         <input type="number" name="categoria_id" placeholder="ID categoría (opcional)" value="<?= htmlspecialchars($producto['categoria_id']) ?>">
-        <input type="text" name="imagen" placeholder="URL imagen" value="<?= htmlspecialchars($producto['imagen']) ?>">
+        <input type="text" name="imagen" placeholder="URL imagen (opcional, usa este o sube archivo)" value="<?= htmlspecialchars($producto['imagen']) ?>">
+        <input type="file" name="imagen_file" accept="image/jpeg,image/png,image/gif" style="padding:0.8rem;" />
         <button type="submit"><?= $editMode ? 'Actualizar' : 'Crear' ?></button>
     </form>
 </main>

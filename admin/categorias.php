@@ -6,6 +6,8 @@ require_once __DIR__ . '/../app/Category.php';
 
 Auth::requireAdmin();
 
+$pageTitle = 'Categorías';
+$breadcrumbs = ['Dashboard' => 'dashboard.php', 'Categorías' => ''];
 $categoryModel = new Category($pdo);
 
 if (isset($_GET['delete'])) {
@@ -49,22 +51,10 @@ $categorias = $categoryModel->getAll();
         .empty i { font-size: 3rem; margin-bottom: 1rem; }
     </style>
 </head>
-<body>
-<div class="admin-header container">
-    <h1 class="page-title">Gestión de Categorías</h1>
-    <div>
-        <a href="dashboard.php">Dashboard</a> |
-        <a href="../index.php?action=logout">Cerrar sesión</a>
-    </div>
-</div>
+<body class="admin-page">
+<?php include __DIR__ . '/_header.php'; ?>
 
 <main class="container container-page">
-    <nav class="nav-menu">
-        <a href="dashboard.php"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-        <a href="productos.php"><i class="fa-solid fa-box"></i> Productos</a>
-        <a href="categorias.php"><i class="fa-solid fa-folder"></i> Categorías</a>
-        <a href="pedidos.php"><i class="fa-solid fa-shopping-cart"></i> Pedidos</a>
-    </nav>
 
     <div class="admin-actions">
         <a href="categoria_form.php" class="btn-add">

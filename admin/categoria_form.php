@@ -19,6 +19,18 @@ if (isset($_GET['id'])) {
     }
 }
 
+$pageTitle = $isEditing ? 'Editar Categoría' : 'Nueva Categoría';
+$breadcrumbs = ['Dashboard' => 'dashboard.php', 'Categorías' => 'categorias.php', $pageTitle => ''];
+
+// Verificar si estamos editando
+if (isset($_GET['id'])) {
+    $isEditing = true;
+    $categoria = $categoryModel->getById((int)$_GET['id']);
+    if (!$categoria) {
+        die('Categoría no encontrada');
+    }
+}
+
 // Procesar formulario
 $errors = [];
 $success = false;
@@ -74,7 +86,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .breadcrumb a:hover { text-decoration: underline; }
     </style>
 </head>
-<body>
+<body class="admin-page">
+<?php include __DIR__ . '/_header.php'; ?>
+
 <div class="admin-header container">
     <h1 class="page-title"><?= $isEditing ? 'Editar' : 'Nueva' ?> Categoría</h1>
     <div>

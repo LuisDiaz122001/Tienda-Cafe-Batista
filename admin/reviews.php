@@ -6,6 +6,8 @@ require_once __DIR__ . '/../app/Review.php';
 
 Auth::requireAdmin();
 
+$pageTitle = 'Gestión de Reseñas';
+$breadcrumbs = ['Dashboard' => 'dashboard.php', 'Reseñas' => ''];
 $reviewModel = new Review($pdo);
 
 if (isset($_GET['delete'])) {
@@ -25,23 +27,10 @@ $reviews = $reviewModel->getAll();
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
-<body>
-<div class="admin-header container">
-    <h1 class="page-title">Gestión de Reseñas</h1>
-    <div>
-        <a href="dashboard.php">Dashboard</a> |
-        <a href="../index.php?action=logout">Cerrar sesión</a>
-    </div>
-</div>
+<body class="admin-page">
+<?php include __DIR__.'/_header.php'; ?>
 
 <main class="container container-page">
-    <nav class="nav-menu">
-        <a href="dashboard.php"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-        <a href="productos.php"><i class="fa-solid fa-box"></i> Productos</a>
-        <a href="categorias.php"><i class="fa-solid fa-folder"></i> Categorías</a>
-        <a href="pedidos.php"><i class="fa-solid fa-shopping-cart"></i> Pedidos</a>
-        <a href="reviews.php"><i class="fa-solid fa-star"></i> Reseñas</a>
-    </nav>
 
     <div class="table-section">
         <?php if (empty($reviews)): ?>
