@@ -60,6 +60,36 @@ if ($selectedCategory) {
 }
 
 $categorias = $categoryModel->getAll();
+
+// Construir un menú didáctico basado en categorías, con fallback a nombres populares.
+$preferredNames = ['Moca', 'Helado', 'Expreso', 'Capuchino'];
+$categoriasByName = [];
+foreach ($categorias as $cat) {
+    $categoriasByName[strtolower(trim($cat['nombre']))] = $cat;
+}
+
+$mainMenuCategories = [];
+$includedCategoryIds = [];
+foreach ($preferredNames as $name) {
+    $key = strtolower($name);
+    if (isset($categoriasByName[$key])) {
+        $mainMenuCategories[] = $categoriasByName[$key];
+        $includedCategoryIds[] = $categoriasByName[$key]['id'];
+    }
+}
+
+// si no hay coincidencias, tomar las primeras 4 categorías disponibles
+if (empty($mainMenuCategories)) {
+    $mainMenuCategories = array_slice($categorias, 0, 4);
+    $includedCategoryIds = array_map(function ($cat) {
+        return $cat['id'];
+    }, $mainMenuCategories);
+}
+
+$moreCategories = array_values(array_filter($categorias, function ($cat) use ($includedCategoryIds) {
+    return !in_array($cat['id'], $includedCategoryIds);
+}));
+
 $isLoggedIn = isset($_SESSION['user']);
 $userName = $isLoggedIn ? htmlspecialchars($_SESSION['user']['nombre']) : '';
 $cartCount = $cart->getCount();
@@ -146,12 +176,22 @@ function starIcons(float $avg): string
         <nav class="navbar container">
             <i class="fa-solid fa-bars"></i>
             <ul class="menu">
-                <li><a href="#">Inicio</a></li>
-                <li><a href="#">Moca Helado</a></li>
-                <li><a href="#">Expreso</a></li>
-                <li><a href="#">Capuchino</a></li>
-                <li><a href="#">Más</a></li>
-                <li><a href="#">Blog</a></li>
+                <li><a href="index.php">Inicio</a></li>
+                <?php foreach ($mainMenuCategories as $cat): ?>
+                    <li><a href="index.php?category=<?= (int)$cat['id'] ?>"><?= htmlspecialchars($cat['nombre']) ?></a></li>
+                <?php endforeach; ?>
+
+                <li class="menu-more">
+                    <a href="#">Más</a>
+                    <?php if (!empty($moreCategories)): ?>
+                        <ul class="submenu">
+                            <?php foreach ($moreCategories as $cat): ?>
+                                <li><a href="index.php?category=<?= (int)$cat['id'] ?>"><?= htmlspecialchars($cat['nombre']) ?></a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                </li>
+                <li><a href="#reseñas">Reseñas</a></li>
             </ul>
 
             <form class="search-form" method="GET" action="index.php">
@@ -207,18 +247,20 @@ function starIcons(float $avg): string
     <section class="container top-products" id="top-products">
         <h1 class="heading-1">Mejores Productos</h1>
         
-        <!-- Filtro de categorías -->
-        <div class="categories-filter">
-            <a href="index.php" class="category-btn <?= $selectedCategory === null ? 'active' : '' ?>">
-                Todos
-            </a>
-            <?php foreach ($categorias as $cat): ?>
-                <a href="index.php?category=<?= $cat['id'] ?>" class="category-btn <?= $selectedCategory === $cat['id'] ? 'active' : '' ?>">
-                    <?= htmlspecialchars($cat['nombre']) ?>
-                </a>
-            <?php endforeach; ?>
-        </div>
-        
+        <!-- Filtro de categorías (mejorado visualmente) -->
+        <section class="container categories-highlights">
+            <h2>Explora por categoría</h2>
+            <p>Selecciona el tipo de café que más te guste y encuentra los mejores productos.</p>
+            <div class="categories-pill-list">
+                <a href="index.php" class="category-pill <?= $selectedCategory === null ? 'active' : '' ?>">Todos</a>
+                <?php foreach ($categorias as $cat): ?>
+                    <a href="index.php?category=<?= (int)$cat['id'] ?>" class="category-pill <?= $selectedCategory === $cat['id'] ? 'active' : '' ?>">
+                        <?= htmlspecialchars($cat['nombre']) ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+
         <div class="container-products">
             <?php if (empty($productos)): ?>
                 <p>No hay productos disponibles. Agrega productos en la base de datos.</p>
@@ -258,6 +300,29 @@ function starIcons(float $avg): string
                             <?php endif; ?>
                         </p>
                     </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <?php
+    $recentReviews = $reviewModel->getAll();
+    $recentReviews = array_slice($recentReviews, 0, 4);
+    ?>
+
+    <section id="reseñas" class="container reviews-section">
+        <h2>Reseñas de la comunidad</h2>
+        <p>Consulta la experiencia de otros clientes para elegir el café perfecto.</p>
+        <div class="review-cards">
+            <?php if (empty($recentReviews)): ?>
+                <p>No hay reseñas todavía. Sé el primero en dejar una.</p>
+            <?php endif; ?>
+            <?php foreach ($recentReviews as $review): ?>
+                <div class="card-review">
+                    <h3><?= htmlspecialchars($review['producto_nombre']) ?></h3>
+                    <div class="review-meta">por <strong><?= htmlspecialchars($review['usuario_nombre']) ?></strong> - <?= date('d/m/Y', strtotime($review['creado_at'])) ?></div>
+                    <div class="review-stars"><?= starIcons((float)$review['rating']) ?></div>
+                    <p><?= nl2br(htmlspecialchars($review['comentario'] ?: 'Sin comentario.')) ?></p>
                 </div>
             <?php endforeach; ?>
         </div>
@@ -305,6 +370,14 @@ function starIcons(float $avg): string
                     <li><a href="#">Políticas de Privacidad</a></li>
                     <li><a href="#">Términos y condiciones</a></li>
                     <li><a href="#">Contáctanos</a></li>
+                </ul>
+            </div>
+            <div class="categories-list">
+                <p class="title-footer">Categorías</p>
+                <ul>
+                    <?php foreach ($categorias as $cat): ?>
+                        <li><a href="index.php?category=<?= (int)$cat['id'] ?>"><?= htmlspecialchars($cat['nombre']) ?></a></li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
             <div class="my-account">
