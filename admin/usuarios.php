@@ -53,25 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Gestión de Usuarios - Baristas</title>
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <style>
-        body { background: #f5f5f5; }
-        .container-page { padding: 2rem; }
-        header { background: #fff; padding: 1rem; border-bottom: 1px solid #eee; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
-        .page-title { font-size: 2.5rem; color: #333; }
-        .nav-menu { display: flex; gap: 1rem; margin-bottom: 2rem; }
-        .nav-menu a { padding: 0.8rem 1.5rem; background: var(--primary-color); color: #fff; text-decoration: none; border-radius: 0.5rem; }
-        .table-section { background: #fff; padding: 2rem; border-radius: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #eee; font-size: 1.3rem; }
-        th { background: #f9f5f0; font-weight: 600; }
-        .btn { padding: 0.7rem 1.5rem; border: none; border-radius: 0.5rem; text-decoration: none; color: #fff; cursor: pointer; background: var(--primary-color); }
-        .role-badge { display: inline-block; padding: 0.4rem 0.8rem; border-radius: 0.3rem; font-size: 1.2rem; }
-        .role-admin { background: #d4edda; color: #155724; }
-        .role-cliente { background: #d1ecf1; color: #0c5460; }
-        .empty { text-align: center; padding: 2rem; color: #999; }
-        form { display: inline; }
-        select { padding: 0.5rem; border: 1px solid #ddd; border-radius: 0.3rem; }
-    </style>
 </head>
 <body class="admin-page">
 <?php include __DIR__.'/_header.php'; ?>
@@ -79,12 +60,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <main class="container container-page">
 
     <?php if ($message): ?>
-        <div style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 0.5rem; margin-bottom: 2rem; border: 1px solid #c3e6cb;">
+        <div class="admin-ribbon" style="background: #d4edda; color: #155724; border-color: #c3e6cb;">
             <?= htmlspecialchars($message) ?>
         </div>
     <?php endif; ?>
 
-    <div class="form-section" style="background: #fff; padding: 2rem; border-radius: 1rem; margin-bottom: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+    <div class="form-section">
         <h2>Agregar Nuevo Usuario</h2>
         <form method="POST" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
             <div>

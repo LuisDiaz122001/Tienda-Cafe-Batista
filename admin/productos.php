@@ -25,29 +25,25 @@ $productos = $productModel->getAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Productos</title>
     <link rel="stylesheet" href="../style.css">
-    <style>
-        .admin-actions { margin-bottom: 2rem; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 0.8rem; border: 1px solid #ddd; text-align: left; }
-        th { background: #f3f3f3; }
-        .btn-add, .btn-edit, .btn-delete { padding: 0.5rem 1rem; border: none; border-radius: 0.5rem; color: #fff; text-decoration: none; }
-        .btn-add { background: var(--primary-color); }
-        .btn-edit { background: #4caf50; }
-        .btn-delete { background: #e74c3c; }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 <body class="admin-page">
 <?php include __DIR__ . '/_header.php'; ?>
-<main class="container" style="padding: 2rem 0;">
+<main class="container container-page">
     <div class="admin-actions">
-        <a class="btn-add" href="producto_form.php">Agregar producto</a>
-        <a class="btn-add" href="categoria_form.php" style="background:#4a90e2;">Agregar categoría</a>
+        <a class="btn-add" href="producto_form.php">
+            <i class="fa-solid fa-plus"></i> Agregar producto
+        </a>
+        <a class="btn-add" href="categoria_form.php" style="background:#4a90e2;">
+            <i class="fa-solid fa-folder-plus"></i> Agregar categoría
+        </a>
     </div>
-    <table>
-        <thead>
-            <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Categoría</th><th>Acciones</th></tr>
-        </thead>
-        <tbody>
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Categoría</th><th>Acciones</th></tr>
+            </thead>
+            <tbody>
             <?php foreach ($productos as $prod): ?>
                 <tr>
                     <td><?= $prod['id'] ?></td>

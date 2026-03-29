@@ -1598,6 +1598,52 @@ body {
 	color: var(--primary-color);
 }
 
+.admin-page .role-badge {
+	display: inline-block;
+	padding: 0.4rem 0.8rem;
+	border-radius: 0.3rem;
+	font-size: 1.1rem;
+	font-weight: 600;
+}
+
+.admin-page .role-admin {
+	background: #d4edda;
+	color: #155724;
+}
+
+.admin-page .role-cliente {
+	background: #d1ecf1;
+	color: #0c5460;
+}
+
+.admin-page .status-badge {
+	display: inline-block;
+	padding: 0.4rem 0.8rem;
+	border-radius: 0.3rem;
+	font-size: 1.1rem;
+	font-weight: 600;
+}
+
+.admin-page .status-pagado {
+	background: #d4edda;
+	color: #155724;
+}
+
+.admin-page .status-pendiente {
+	background: #fff3cd;
+	color: #856404;
+}
+
+.admin-page .status-enviado {
+	background: #d1ecf1;
+	color: #0c5460;
+}
+
+.admin-page .status-cancelado {
+	background: #f8d7da;
+	color: #721c24;
+}
+
 .crumb-sep {
 	color: #999;
 }
